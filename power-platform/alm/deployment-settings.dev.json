@@ -1,0 +1,19 @@
+{
+  "EnvironmentVariables": [
+    {
+      "SchemaName": "demo_CodeAppDemo_Site",
+      "Value": "https://spdevdarren.sharepoint.com/sites/CodeAppDemo"
+    },
+    {
+      "SchemaName": "demo_CodeAppDemo_Announcements",
+      "Value": "e63b3d1f-685e-4406-b459-b2540cc52526"
+    }
+  ],
+  "ConnectionReferences": [
+    {
+      "LogicalName": "demo_CodeAppDemoSharePoint",
+      "ConnectionId": "shared-sharepointonl-9539d471-a966-4fb0-9a89-99700b23b3ca",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+    }
+  ]
+}

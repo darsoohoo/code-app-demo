@@ -10,7 +10,7 @@
   "localAppUrl": "http://localhost:3000",
   "logoPath": "Default",
   "connectionReferences": {
-    "9da017a3-a4d0-49fc-ad91-3d6d3f835380": {
+    "ecbfdc07-212f-499c-93d9-2af6fa881010": {
       "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
       "displayName": "SharePoint",
       "dataSources": [
@@ -20,11 +20,18 @@
         "https://spdevdarren.sharepoint.com/sites/CodeAppDemo": {
           "dataSources": {
             "announcements": {
-              "tableName": "e63b3d1f-685e-4406-b459-b2540cc52526"
+              "tableName": "e63b3d1f-685e-4406-b459-b2540cc52526",
+              "tableNameOverride": {
+                "environmentVariableName": "demo_CodeAppDemo_Announcements"
+              }
             }
+          },
+          "datasetOverride": {
+            "environmentVariableName": "demo_CodeAppDemo_Site"
           }
         }
-      }
+      },
+      "xrmConnectionReferenceLogicalName": "demo_CodeAppDemoSharePoint"
     }
   },
   "databaseReferences": {

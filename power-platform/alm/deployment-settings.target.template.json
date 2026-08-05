@@ -1,0 +1,19 @@
+{
+  "EnvironmentVariables": [
+    {
+      "SchemaName": "demo_CodeAppDemo_Site",
+      "Value": "<target SharePoint site URL>"
+    },
+    {
+      "SchemaName": "demo_CodeAppDemo_Announcements",
+      "Value": "<target Announcements list GUID>"
+    }
+  ],
+  "ConnectionReferences": [
+    {
+      "LogicalName": "demo_CodeAppDemoSharePoint",
+      "ConnectionId": "<target shared-sharepointonl connection ID>",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+    }
+  ]
+}

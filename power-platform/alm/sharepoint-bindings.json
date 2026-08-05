@@ -1,0 +1,24 @@
+{
+  "solution": {
+    "id": "6e55662f-9f90-f111-b8da-6045bdd3abfb",
+    "uniqueName": "CodeAppDemo"
+  },
+  "connector": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+    "connectionReferenceLogicalName": "demo_CodeAppDemoSharePoint"
+  },
+  "environmentVariables": {
+    "site": {
+      "schemaName": "demo_CodeAppDemo_Site",
+      "type": 100000004,
+      "parameterKey": "dataset"
+    },
+    "announcements": {
+      "schemaName": "demo_CodeAppDemo_Announcements",
+      "type": 100000004,
+      "parameterKey": "table",
+      "parentSchemaName": "demo_CodeAppDemo_Site"
+    }
+  },
+  "appDataSourceName": "announcements"
+}
