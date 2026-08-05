@@ -1,8 +1,45 @@
 #root {
+  width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
+  box-sizing: border-box;
   text-align: center;
+}
+
+.app-shell {
+  width: min(100%, 800px);
+  margin: 0 auto;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.contacts-list {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.section-header {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.section-header h2 {
+  flex-basis: 100%;
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.section-header input {
+  min-width: 11rem;
+  box-sizing: border-box;
 }
 
 .task-list {
@@ -55,6 +92,34 @@
 .task-status {
   flex: 0 0 auto;
   color: #616161;
+}
+
+@media (max-width: 600px) {
+  #root {
+    padding: 1rem;
+  }
+
+  .app-shell {
+    padding: 0.75rem 0;
+  }
+
+  .section-header {
+    flex-direction: column;
+  }
+
+  .section-header h2 {
+    flex-basis: auto;
+  }
+
+  .section-header input,
+  .section-header .btn-primary {
+    width: min(100%, 20rem);
+  }
+
+  .task-list-button {
+    flex-direction: column;
+    text-align: center;
+  }
 }
 
 .logo {

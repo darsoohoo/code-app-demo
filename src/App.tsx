@@ -15,7 +15,7 @@ function App() {
   // Dataverse result, React renders App again and passes in the loaded tasks.
   return (
     <FluentProvider theme={webLightTheme}>
-      <div style={{ padding: 24 }}>
+      <main className="app-shell">
         <h1>Team Tasks</h1>
 
         <TaskList
@@ -26,7 +26,7 @@ function App() {
           onCreateNew={() => { }}
         />
 
-      </div>
+      </main>
     </FluentProvider>
   )
 }
