@@ -10,7 +10,7 @@ import './App.css'
 function App() {
   // 2. React calls App, which calls useTasks to initialize task state and
   // register the effect that will load records after this render is committed.
-  const { tasks, loading, createTask, updateTask } = useTasks()
+  const { tasks, loading, createTask, updateTask, deleteTask } = useTasks()
   const [selectedTask, setSelectedTask] = useState<Demo_teamtasks | null>(null)
 
   const handleUpdateTask = async (taskId: string, changes: UpdateTaskInput) => {
@@ -20,6 +20,13 @@ function App() {
     ))
 
     return updatedTask
+  }
+
+  const handleDeleteTask = async (taskId: string) => {
+    await deleteTask(taskId)
+    setSelectedTask((currentTask) => (
+      currentTask?.demo_teamtaskid === taskId ? null : currentTask
+    ))
   }
 
   // 4 and 7. TaskList first receives loading=true. After the hook stores the
@@ -36,6 +43,7 @@ function App() {
           onSelect={setSelectedTask}
           onCreateNew={createTask}
           onUpdateTask={handleUpdateTask}
+          onDeleteTask={handleDeleteTask}
         />
 
       </main>
