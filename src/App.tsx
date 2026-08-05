@@ -8,7 +8,7 @@ import './App.css'
 function App() {
   // 2. React calls App, which calls useTasks to initialize task state and
   // register the effect that will load records after this render is committed.
-  const { tasks, loading } = useTasks()
+  const { tasks, loading, createTask } = useTasks()
   const [selectedTask, setSelectedTask] = useState<Demo_teamtasks | null>(null)
 
   // 4 and 7. TaskList first receives loading=true. After the hook stores the
@@ -23,7 +23,7 @@ function App() {
           selectedTask={selectedTask}
           loading={loading}
           onSelect={setSelectedTask}
-          onCreateNew={() => { }}
+          onCreateNew={createTask}
         />
 
       </main>
