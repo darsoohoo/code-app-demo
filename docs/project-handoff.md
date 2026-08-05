@@ -2,14 +2,14 @@
 
 ## Purpose and users
 
-Code App Demo is a Power Apps code app for team members to view and select task records stored in the Dataverse `demo_teamtasks` table.
+Code App Demo is a Power Apps code app for team members to manage task records stored in the Dataverse `demo_teamtasks` table and view announcements stored in SharePoint.
 
 ## Architecture
 
 - React 19 and TypeScript, built with Vite.
 - Fluent UI provides the application theme and UI components.
 - Power Apps configuration is stored in `power.config.json`.
-- Generated Dataverse models and services live under `src/generated`.
+- Generated Dataverse and SharePoint models and services live under `src/generated`.
 - `useTasks` owns typed task CRUD operations and local task state; `TaskList` and `TaskCard` render the results.
 
 ## Current status and decisions
@@ -28,6 +28,7 @@ Code App Demo is a Power Apps code app for team members to view and select task 
 - New records send only writable task columns. Dataverse supplies system-managed columns and the configured Task ID value.
 - Selecting a task reveals a centered editor for its title, description, and generated Dataverse Choice status. Save remains disabled until a value changes, title and status are required, duplicate updates are blocked while the request is active, and successful updates synchronize both the sorted list and selected record.
 - The selected-task editor includes an inline two-step delete confirmation. Confirmed deletes disable repeat actions, remove the record from local state, clear selection, and leave an accessible success message; failures preserve the task and display an actionable error.
+- The SharePoint `Announcements` list at the CodeAppDemo site is configured as the generated `announcements` data source. Its generated model exposes `Title`, `Body`, `Status`, `PublishDate`, `ExpirationDate`, `Priority`, and connector metadata; its generated service exposes typed CRUD methods.
 
 ## Validation
 
@@ -49,11 +50,14 @@ The full task-edit payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-0
 
 The delete path was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Temporary task `WM-0001006` was deleted and a follow-up read returned HTTP 404, confirming that the record no longer existed. Lint and production build passed. The authenticated Local Play shell remained at `Fetching your app ...`, so the exact visible confirmation-to-success flow could not be observed.
 
+The SharePoint connection was discovered and generated against site `https://spdevdarren.sharepoint.com/sites/CodeAppDemo` and list ID `e63b3d1f-685e-4406-b459-b2540cc52526`. Microsoft Graph confirmed the list schema and the Draft, Published, and Archived Status choices before generation.
+
 ## Blockers and next steps
 
 - Dataverse calls require the authenticated Power Apps Local Play URL printed by Vite; direct localhost rendering does not provide the Power Apps data bridge.
 - The latest authenticated Local Play attempt remained at `Fetching your app ...`; retry the end-to-end create, edit, and delete UI smoke tests when that shell is responsive.
 - Verify selection styling and option-set status labels with additional representative records.
+- Display the most recent SharePoint announcement whose Status value is Published.
 - Add user-visible error and retry states so a failed or stalled Dataverse request does not leave an indefinite spinner.
 
 ## Environment requirements
@@ -61,6 +65,7 @@ The delete path was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Temporar
 - Node.js and npm.
 - Power Platform CLI authenticated to the configured environment.
 - Access to the Dataverse `demo_teamtasks` table.
+- A connected SharePoint Online connector with access to the CodeAppDemo site and Announcements list.
 - Generated `.power` schemas must match `power.config.json`. Do not store credentials or tokens in the repository.
 
 ## Session log
@@ -90,4 +95,5 @@ The delete path was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Temporar
 - Added inline confirmed task deletion with double-submit protection, selection cleanup, persistent success feedback, and recoverable failure behavior.
 - Live-tested deletion against temporary task `WM-0001006` and verified the record returned HTTP 404 afterward.
 - Delivered the confirmed task-deletion slice through pull request #7.
-- Recommended next action: add user-visible load error/retry handling, then complete authenticated Local Play browser testing when the host shell is responsive.
+- Added the CodeAppDemo SharePoint Announcements list as a generated Power Apps data source using the existing SPDEV-Dev2 SharePoint connection.
+- Recommended next action: display the most recent Published announcement, then add user-visible load error/retry handling and complete authenticated Local Play browser testing when the host shell is responsive.

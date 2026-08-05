@@ -4,8 +4,10 @@
  */
 
 // Models
+export * as AnnouncementsModel from './models/AnnouncementsModel';
 export * as CommonModels from './models/CommonModels';
 export * as Demo_teamtasksModel from './models/Demo_teamtasksModel';
 
 // Services
+export * from './services/AnnouncementsService';
 export * from './services/Demo_teamtasksService';
