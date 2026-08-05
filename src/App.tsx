@@ -3,9 +3,8 @@ import { FluentProvider, webLightTheme } from '@fluentui/react-components'
 import TaskList from './components/TaskList'
 import type {
   Demo_teamtasks,
-  Demo_teamtasksdemo_taskstatus as TaskStatus,
 } from './generated/models/Demo_teamtasksModel'
-import { useTasks } from './hooks'
+import { useTasks, type UpdateTaskInput } from './hooks'
 import './App.css'
 
 function App() {
@@ -14,8 +13,8 @@ function App() {
   const { tasks, loading, createTask, updateTask } = useTasks()
   const [selectedTask, setSelectedTask] = useState<Demo_teamtasks | null>(null)
 
-  const handleUpdateStatus = async (taskId: string, status: TaskStatus) => {
-    const updatedTask = await updateTask(taskId, { demo_taskstatus: status })
+  const handleUpdateTask = async (taskId: string, changes: UpdateTaskInput) => {
+    const updatedTask = await updateTask(taskId, changes)
     setSelectedTask((currentTask) => (
       currentTask?.demo_teamtaskid === taskId ? updatedTask : currentTask
     ))
@@ -36,7 +35,7 @@ function App() {
           loading={loading}
           onSelect={setSelectedTask}
           onCreateNew={createTask}
-          onUpdateStatus={handleUpdateStatus}
+          onUpdateTask={handleUpdateTask}
         />
 
       </main>
