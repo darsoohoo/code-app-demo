@@ -89,4 +89,5 @@ The delete path was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Temporar
 - Delivered the task-detail editing slice through pull request #6.
 - Added inline confirmed task deletion with double-submit protection, selection cleanup, persistent success feedback, and recoverable failure behavior.
 - Live-tested deletion against temporary task `WM-0001006` and verified the record returned HTTP 404 afterward.
+- Delivered the confirmed task-deletion slice through pull request #7.
 - Recommended next action: add user-visible load error/retry handling, then complete authenticated Local Play browser testing when the host shell is responsive.
