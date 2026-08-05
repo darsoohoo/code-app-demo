@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "appId": null,
+  "appId": "0511a348-d7be-4d92-8187-a65148551c85",
   "appDisplayName": "Code App Demo",
   "region": "prod",
   "environmentId": "543d442f-0b4a-e67b-89eb-1e32c0622907",
@@ -10,5 +10,15 @@
   "localAppUrl": "http://localhost:3000",
   "logoPath": "Default",
   "connectionReferences": {},
-  "databaseReferences": {}
+  "databaseReferences": {
+    "default.cds": {
+      "dataSources": {
+        "teamtasks": {
+          "entitySetName": "demo_teamtasks",
+          "logicalName": "demo_teamtask"
+        }
+      },
+      "environmentVariableName": ""
+    }
+  }
 }

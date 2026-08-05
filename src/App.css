@@ -5,6 +5,58 @@
   text-align: center;
 }
 
+.task-list {
+  width: min(100%, 640px);
+  margin: 1rem auto 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.task-list-item {
+  border-bottom: 1px solid #d1d1d1;
+}
+
+.task-list-item:first-child {
+  border-top: 1px solid #d1d1d1;
+}
+
+.task-list-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.task-list-item.selected .task-list-button {
+  background: #e8f2ff;
+}
+
+.task-id {
+  flex: 0 0 auto;
+  color: #616161;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.task-status {
+  flex: 0 0 auto;
+  color: #616161;
+}
+
 .logo {
   height: 6em;
   padding: 1.5em;

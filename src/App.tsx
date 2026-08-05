@@ -1,32 +1,31 @@
 import { useState } from 'react'
-import { FluentProvider, webLightTheme, Button } from '@fluentui/react-components'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { FluentProvider, webLightTheme } from '@fluentui/react-components'
+import TaskList from './components/TaskList'
+import type { Demo_teamtasks } from './generated/models/Demo_teamtasksModel'
+import { useTasks } from './hooks'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  // 2. React calls App, which calls useTasks to initialize task state and
+  // register the effect that will load records after this render is committed.
+  const { tasks, loading } = useTasks()
+  const [selectedTask, setSelectedTask] = useState<Demo_teamtasks | null>(null)
 
+  // 4 and 7. TaskList first receives loading=true. After the hook stores the
+  // Dataverse result, React renders App again and passes in the loaded tasks.
   return (
     <FluentProvider theme={webLightTheme}>
       <div style={{ padding: 24 }}>
-        <div>
-          <a href="https://vite.dev" target="_blank">
-            <img src={viteLogo} className="logo" alt="Vite logo" />
-          </a>
-          <a href="https://react.dev" target="_blank">
-            <img src={reactLogo} className="logo react" alt="React logo" />
-          </a>
-        </div>
-        <h1>Vite + React + Fluent UI</h1>
-        <div className="card">
-          <Button appearance="primary" onClick={() => setCount((c) => c + 1)}>
-            count is {count}
-          </Button>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test HMR
-          </p>
-        </div>
+        <h1>Team Tasks</h1>
+
+        <TaskList
+          tasks={tasks}
+          selectedTask={selectedTask}
+          loading={loading}
+          onSelect={setSelectedTask}
+          onCreateNew={() => { }}
+        />
+
       </div>
     </FluentProvider>
   )
