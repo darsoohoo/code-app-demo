@@ -79,4 +79,5 @@ The status-update payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-05
 - Confirmed the Task ID column is an application-required autonumber (`WM-{SEQNUM:7}`), live-tested the create payload, and deleted the generated `WM-0001002` smoke-test record.
 - Added a selected-task status editor with generated Choice options, unchanged-state protection, duplicate-submit protection, success/error feedback, and selected-record synchronization.
 - Live-tested the status update payload against temporary task `WM-0001004`, verified the saved Choice value, and deleted the record after validation.
+- Delivered the task-status update slice through pull request #5.
 - Recommended next action: complete the authenticated Local Play button tests, then add title/description editing, task deletion, and user-visible load error/timeout handling.
