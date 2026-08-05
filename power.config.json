@@ -9,7 +9,24 @@
   "buildEntryPoint": "index.html",
   "localAppUrl": "http://localhost:3000",
   "logoPath": "Default",
-  "connectionReferences": {},
+  "connectionReferences": {
+    "9da017a3-a4d0-49fc-ad91-3d6d3f835380": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "displayName": "SharePoint",
+      "dataSources": [
+        "announcements"
+      ],
+      "dataSets": {
+        "https://spdevdarren.sharepoint.com/sites/CodeAppDemo": {
+          "dataSources": {
+            "announcements": {
+              "tableName": "e63b3d1f-685e-4406-b459-b2540cc52526"
+            }
+          }
+        }
+      }
+    }
+  },
   "databaseReferences": {
     "default.cds": {
       "dataSources": {
