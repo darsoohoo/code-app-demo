@@ -1,7 +1,12 @@
-import type { Demo_teamtasks } from "../generated/models/Demo_teamtasksModel";
+import {
+    Demo_teamtasksdemo_taskstatus,
+    type Demo_teamtasks,
+    type Demo_teamtasksdemo_taskstatus as TaskStatus,
+} from "../generated/models/Demo_teamtasksModel";
+import { formatChoice } from "../utils/formatChoice";
 import { TaskCard } from "./TaskCard";
 
-interface Demo_teamtasksListProps{
+interface Demo_teamtasksListProps {
     tasks: Demo_teamtasks[];
     selectedTask: Demo_teamtasks | null;
     loading: boolean;
@@ -9,6 +14,14 @@ interface Demo_teamtasksListProps{
     onCreateNew: () => void;
 }
 
+const taskStatusOptions = Object.keys(Demo_teamtasksdemo_taskstatus).map((value) => {
+    const status = Number(value) as TaskStatus;
+
+    return {
+        value: status,
+        label: formatChoice(status, Demo_teamtasksdemo_taskstatus),
+    };
+});
 
 export const TaskList = ({ tasks, selectedTask, loading, onSelect, onCreateNew }: Demo_teamtasksListProps) => {
     // const refMap = React.useRef<Record<string, HTMLElement | null>>({});
@@ -20,9 +33,23 @@ export const TaskList = ({ tasks, selectedTask, loading, onSelect, onCreateNew }
         <section className="contacts-list">
             <div className="section-header">
                 <h2>tasks({tasks.length})</h2>
-                <button onClick={onCreateNew} className="btn-primary">
+                <button type="button" onClick={onCreateNew} className="btn-primary">
                     + New Task
                 </button>
+                <input aria-label="Task Title" placeholder="Task Title" />
+                <input aria-label="Task Description" placeholder="Task Description" />
+                <select
+                    aria-label="Task Status"
+                    name="taskStatus"
+                    defaultValue=""
+                >
+                    <option value="" disabled>Task Status</option>
+                    {taskStatusOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
             </div>
 
             {loading ? (

@@ -23,6 +23,7 @@ Code App Demo is a Power Apps code app for team members to view and select task 
 - Numbered comments document the logical initial-load sequence from React mount through Dataverse retrieval and task-card rendering.
 - Tasks render as a responsive semantic list; each selectable row displays Task ID, Task Title, and the formatted Dataverse Choice status.
 - The app shell, task section heading, create controls, and task list share one centered responsive container; task rows stack and center on narrow screens.
+- The in-progress New Task controls include a Task Status dropdown populated from the generated Dataverse choice map, preserving the column's numeric values and display order.
 - The New Task button is present but its create workflow is not implemented.
 
 ## Validation
@@ -66,4 +67,5 @@ Lint and production build passed on 2026-08-05. An authenticated Power Apps Loca
 - Added typed create, update, and delete procedures to `useTasks`, including local state synchronization and propagated mutation errors.
 - Validation after the CRUD hook update: `npm.cmd run lint` passed; `npm.cmd run build` passed.
 - Centered the task workspace and added a narrow-screen layout for the create controls and task rows.
+- Added an accessible Task Status dropdown beside Task Description using the generated Dataverse options: Not Started, In Progress, In UAT, and Completed.
 - Recommended next action: add an error/timeout state and connect the task CRUD callbacks to accessible form and confirmation UI.
