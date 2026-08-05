@@ -102,4 +102,5 @@ The latest-announcement slice passed lint and production build on 2026-08-05. Au
 - Delivered the SharePoint Announcements connection through pull request #8.
 - Added a centered latest-announcement banner backed by a server-side Published-status filter and descending Publish-date query, with accessible loading, empty, error/retry, and success states.
 - Verified the feature in authenticated Power Apps Local Play against the live SharePoint list; it selected `Sample Launch checklist reminder` and retained the centered responsive task layout.
+- Delivered the latest Published announcement slice through pull request #9.
 - Recommended next action: add Dataverse load error/retry handling, then define whether Publish and Expiration dates should control announcement visibility.
