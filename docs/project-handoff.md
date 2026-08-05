@@ -26,6 +26,7 @@ Code App Demo is a Power Apps code app for team members to view and select task 
 - The in-progress New Task controls include a Task Status dropdown populated from the generated Dataverse choice map, preserving the column's numeric values and display order.
 - The New Task controls are a controlled form wired to `createTask`; title and status are required, duplicate submissions are disabled, successful creates clear the form and update the local list, and failures preserve the entered values.
 - New records send only writable task columns. Dataverse supplies system-managed columns and the configured Task ID value.
+- Selecting a task reveals a centered status editor populated from the generated Dataverse Choice map. Save remains disabled until the value changes, duplicate updates are blocked while the request is active, and successful updates synchronize both the list record and selected record.
 
 ## Validation
 
@@ -41,12 +42,14 @@ Lint and production build passed on 2026-08-05. An authenticated Power Apps Loca
 
 The create payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Dataverse accepted title, description, and numeric status, generated Task ID `WM-0001002` from `WM-{SEQNUM:7}`, and the temporary record was deleted after verification. Local browser QA also confirmed required-field validation and duplicate-submit protection. The current Power Apps Local Play shell remained at `Fetching your app ...`, so the button-to-success-message path still needs a final authenticated UI check.
 
+The status-update payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. A temporary `WM-0001004` task was changed from Not Started (`123450000`) to In Progress (`123450001`), read back successfully, and deleted after verification. Lint and production build passed. The latest authenticated Local Play shell returned `We could not retrieve your app`, so the exact browser button-to-success-message path remains blocked by the host shell.
+
 ## Blockers and next steps
 
 - Dataverse calls require the authenticated Power Apps Local Play URL printed by Vite; direct localhost rendering does not provide the Power Apps data bridge.
-- The latest authenticated Local Play attempt remained at `Fetching your app ...`; retry the end-to-end UI create smoke test when that shell is responsive.
+- The latest authenticated Local Play attempt returned `We could not retrieve your app`; retry the end-to-end create and status-update UI smoke tests when that shell is responsive.
 - Verify selection styling and option-set status labels with additional representative records.
-- Add edit and delete controls using the corresponding hook callbacks.
+- Add title/description editing and delete controls using the corresponding hook callbacks.
 - Add user-visible error and retry states so a failed or stalled Dataverse request does not leave an indefinite spinner.
 
 ## Environment requirements
@@ -74,4 +77,7 @@ The create payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Datav
 - Added an accessible Task Status dropdown beside Task Description using the generated Dataverse options: Not Started, In Progress, In UAT, and Completed.
 - Wired the New Task form to Dataverse creation with controlled fields, validation, duplicate-submit protection, success/error feedback, and post-create local list updates.
 - Confirmed the Task ID column is an application-required autonumber (`WM-{SEQNUM:7}`), live-tested the create payload, and deleted the generated `WM-0001002` smoke-test record.
-- Recommended next action: complete the authenticated Local Play button test, then add edit/delete controls and user-visible load error/timeout handling.
+- Added a selected-task status editor with generated Choice options, unchanged-state protection, duplicate-submit protection, success/error feedback, and selected-record synchronization.
+- Live-tested the status update payload against temporary task `WM-0001004`, verified the saved Choice value, and deleted the record after validation.
+- Delivered the task-status update slice through pull request #5.
+- Recommended next action: complete the authenticated Local Play button tests, then add title/description editing, task deletion, and user-visible load error/timeout handling.

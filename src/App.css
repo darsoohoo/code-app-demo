@@ -67,6 +67,38 @@
   color: #107c10;
 }
 
+.task-status-editor {
+  width: min(100%, 640px);
+  margin: 1rem auto 0;
+  padding: 1rem;
+  box-sizing: border-box;
+  background: #f7f7f7;
+  border: 1px solid #d1d1d1;
+  border-radius: 0.5rem;
+}
+
+.task-status-editor h3,
+.task-status-prompt {
+  margin: 0.75rem 0 0;
+}
+
+.task-status-editor h3 {
+  margin-top: 0;
+}
+
+.task-status-editor form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.task-status-editor select {
+  min-height: 1.75rem;
+  font: inherit;
+}
+
 .task-list {
   width: min(100%, 640px);
   margin: 1rem auto 0;
@@ -149,6 +181,15 @@
   .task-list-button {
     flex-direction: column;
     text-align: center;
+  }
+
+  .task-status-editor form {
+    flex-direction: column;
+  }
+
+  .task-status-editor select,
+  .task-status-editor .btn-primary {
+    width: min(100%, 20rem);
   }
 }
 
