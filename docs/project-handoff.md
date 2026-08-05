@@ -10,7 +10,7 @@ Code App Demo is a Power Apps code app for team members to view and select task 
 - Fluent UI provides the application theme and UI components.
 - Power Apps configuration is stored in `power.config.json`.
 - Generated Dataverse models and services live under `src/generated`.
-- `useTasks` owns task loading and refresh state; `TaskList` and `TaskCard` render the results.
+- `useTasks` owns typed task CRUD operations and local task state; `TaskList` and `TaskCard` render the results.
 
 ## Current status and decisions
 
@@ -18,6 +18,8 @@ Code App Demo is a Power Apps code app for team members to view and select task 
 - `useTasks` queries tasks ordered by the logical Dataverse column `demo_tasktitle`.
 - Initial loading uses promise callbacks with unmount cancellation so it satisfies the React Hooks `set-state-in-effect` rule.
 - The exported `loadTasks` callback remains available for user-triggered refresh actions.
+- `useTasks` now exposes typed `createTask`, `updateTask`, and `deleteTask` callbacks backed by the generated Dataverse service.
+- Successful mutations update local state with functional state setters, preserving title order without an additional Dataverse request; failed mutations are logged and rethrown for the calling UI to handle.
 - Numbered comments document the logical initial-load sequence from React mount through Dataverse retrieval and task-card rendering.
 - Tasks render as a responsive semantic list; each selectable row displays Task ID, Task Title, and the formatted Dataverse Choice status.
 - The New Task button is present but its create workflow is not implemented.
@@ -38,7 +40,7 @@ Lint and production build passed on 2026-08-05. An authenticated Power Apps Loca
 
 - Dataverse calls require the authenticated Power Apps Local Play URL printed by Vite; direct localhost rendering does not provide the Power Apps data bridge.
 - Verify selection styling and option-set status labels with additional representative records.
-- Implement the New Task workflow and connect it to `loadTasks` after successful creation.
+- Implement the New Task form with `createTask`, then add edit and delete controls using the corresponding hook callbacks.
 - Add user-visible error and retry states so a failed or stalled Dataverse request does not leave an indefinite spinner.
 
 ## Environment requirements
@@ -60,4 +62,6 @@ Lint and production build passed on 2026-08-05. An authenticated Power Apps Loca
 - Added numbered comments documenting the initial execution order without changing runtime behavior.
 - Replaced the task-card grid with a simple semantic task list while preserving selection and formatted Choice labels.
 - Added the business-facing Task ID before the Task Title in each list row.
-- Recommended next action: add an error/timeout state and implement the New Task workflow.
+- Added typed create, update, and delete procedures to `useTasks`, including local state synchronization and propagated mutation errors.
+- Validation after the CRUD hook update: `npm.cmd run lint` passed; `npm.cmd run build` passed.
+- Recommended next action: add an error/timeout state and connect the task CRUD callbacks to accessible form and confirmation UI.
