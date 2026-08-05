@@ -11,6 +11,7 @@ Code App Demo is a Power Apps code app for team members to manage task records s
 - Power Apps configuration is stored in `power.config.json`.
 - Generated Dataverse and SharePoint models and services live under `src/generated`.
 - `useTasks` owns typed task CRUD operations and local task state; `TaskList` and `TaskCard` render the results.
+- `useLatestAnnouncement` owns the SharePoint announcement query; `AnnouncementBanner` renders its loading, error, empty, and success states.
 
 ## Current status and decisions
 
@@ -29,6 +30,7 @@ Code App Demo is a Power Apps code app for team members to manage task records s
 - Selecting a task reveals a centered editor for its title, description, and generated Dataverse Choice status. Save remains disabled until a value changes, title and status are required, duplicate updates are blocked while the request is active, and successful updates synchronize both the sorted list and selected record.
 - The selected-task editor includes an inline two-step delete confirmation. Confirmed deletes disable repeat actions, remove the record from local state, clear selection, and leave an accessible success message; failures preserve the task and display an actionable error.
 - The SharePoint `Announcements` list at the CodeAppDemo site is configured as the generated `announcements` data source. Its generated model exposes `Title`, `Body`, `Status`, `PublishDate`, `ExpirationDate`, `Priority`, and connector metadata; its generated service exposes typed CRUD methods.
+- A centered announcement banner queries SharePoint server-side for `Status eq 'Published'`, orders by `PublishDate desc`, and requests one record. It displays the announcement title, plain-text body, publish date, and optional priority with explicit loading, empty, error, and retry states.
 
 ## Validation
 
@@ -52,13 +54,14 @@ The delete path was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Temporar
 
 The SharePoint connection was discovered and generated against site `https://spdevdarren.sharepoint.com/sites/CodeAppDemo` and list ID `e63b3d1f-685e-4406-b459-b2540cc52526`. Microsoft Graph confirmed the list schema and the Draft, Published, and Archived Status choices before generation.
 
+The latest-announcement slice passed lint and production build on 2026-08-05. Authenticated Power Apps Local Play loaded the live SharePoint and Dataverse connections and displayed `Sample Launch checklist reminder` as the latest Published announcement; browser inspection confirmed the banner and task workspace are centered and accessible.
+
 ## Blockers and next steps
 
 - Dataverse calls require the authenticated Power Apps Local Play URL printed by Vite; direct localhost rendering does not provide the Power Apps data bridge.
-- The latest authenticated Local Play attempt remained at `Fetching your app ...`; retry the end-to-end create, edit, and delete UI smoke tests when that shell is responsive.
 - Verify selection styling and option-set status labels with additional representative records.
-- Display the most recent SharePoint announcement whose Status value is Published.
 - Add user-visible error and retry states so a failed or stalled Dataverse request does not leave an indefinite spinner.
+- Decide whether announcements with a future Publish date or a past Expiration date should be hidden; the current acceptance criteria filter only on Published status and choose the greatest Publish date.
 
 ## Environment requirements
 
@@ -97,4 +100,6 @@ The SharePoint connection was discovered and generated against site `https://spd
 - Delivered the confirmed task-deletion slice through pull request #7.
 - Added the CodeAppDemo SharePoint Announcements list as a generated Power Apps data source using the existing SPDEV-Dev2 SharePoint connection.
 - Delivered the SharePoint Announcements connection through pull request #8.
-- Recommended next action: display the most recent Published announcement, then add user-visible load error/retry handling and complete authenticated Local Play browser testing when the host shell is responsive.
+- Added a centered latest-announcement banner backed by a server-side Published-status filter and descending Publish-date query, with accessible loading, empty, error/retry, and success states.
+- Verified the feature in authenticated Power Apps Local Play against the live SharePoint list; it selected `Sample Launch checklist reminder` and retained the centered responsive task layout.
+- Recommended next action: add Dataverse load error/retry handling, then define whether Publish and Expiration dates should control announcement visibility.

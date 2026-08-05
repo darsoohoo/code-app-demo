@@ -1,16 +1,23 @@
 import { useState } from 'react'
 import { FluentProvider, webLightTheme } from '@fluentui/react-components'
+import { AnnouncementBanner } from './components/AnnouncementBanner'
 import TaskList from './components/TaskList'
 import type {
   Demo_teamtasks,
 } from './generated/models/Demo_teamtasksModel'
-import { useTasks, type UpdateTaskInput } from './hooks'
+import { useLatestAnnouncement, useTasks, type UpdateTaskInput } from './hooks'
 import './App.css'
 
 function App() {
   // 2. React calls App, which calls useTasks to initialize task state and
   // register the effect that will load records after this render is committed.
   const { tasks, loading, createTask, updateTask, deleteTask } = useTasks()
+  const {
+    announcement,
+    loading: announcementLoading,
+    error: announcementError,
+    loadLatestAnnouncement,
+  } = useLatestAnnouncement()
   const [selectedTask, setSelectedTask] = useState<Demo_teamtasks | null>(null)
 
   const handleUpdateTask = async (taskId: string, changes: UpdateTaskInput) => {
@@ -35,6 +42,13 @@ function App() {
     <FluentProvider theme={webLightTheme}>
       <main className="app-shell">
         <h1>Team Tasks</h1>
+
+        <AnnouncementBanner
+          announcement={announcement}
+          loading={announcementLoading}
+          error={announcementError}
+          onRetry={loadLatestAnnouncement}
+        />
 
         <TaskList
           tasks={tasks}
