@@ -4,7 +4,7 @@ import {
     type Demo_teamtasks,
     type Demo_teamtasksdemo_taskstatus as TaskStatus,
 } from "../generated/models/Demo_teamtasksModel";
-import type { CreateTaskInput } from "../hooks";
+import type { CreateTaskInput, UpdateTaskInput } from "../hooks";
 import { formatChoice } from "../utils/formatChoice";
 import { TaskCard } from "./TaskCard";
 
@@ -14,7 +14,7 @@ interface Demo_teamtasksListProps {
     loading: boolean;
     onSelect: (task: Demo_teamtasks) => void;
     onCreateNew: (task: CreateTaskInput) => Promise<Demo_teamtasks>;
-    onUpdateStatus: (taskId: string, status: TaskStatus) => Promise<Demo_teamtasks>;
+    onUpdateTask: (taskId: string, changes: UpdateTaskInput) => Promise<Demo_teamtasks>;
 }
 
 const taskStatusOptions = Object.keys(Demo_teamtasksdemo_taskstatus).map((value) => {
@@ -26,23 +26,36 @@ const taskStatusOptions = Object.keys(Demo_teamtasksdemo_taskstatus).map((value)
     };
 });
 
-interface TaskStatusEditorProps {
+interface TaskEditorProps {
     task: Demo_teamtasks;
-    onUpdateStatus: Demo_teamtasksListProps["onUpdateStatus"];
+    onUpdateTask: Demo_teamtasksListProps["onUpdateTask"];
 }
 
-const TaskStatusEditor = ({ task, onUpdateStatus }: TaskStatusEditorProps) => {
+const TaskEditor = ({ task, onUpdateTask }: TaskEditorProps) => {
+    const [title, setTitle] = useState(task.demo_tasktitle ?? "");
+    const [description, setDescription] = useState(task.demo_taskdescription ?? "");
     const [status, setStatus] = useState<TaskStatus | "">(task.demo_taskstatus ?? "");
     const [updating, setUpdating] = useState(false);
     const [updateError, setUpdateError] = useState<string | null>(null);
     const [updateMessage, setUpdateMessage] = useState<string | null>(null);
-    const statusChanged = status !== "" && status !== task.demo_taskstatus;
+    const normalizedTitle = title.trim();
+    const normalizedDescription = description.trim();
+    const taskChanged = (
+        normalizedTitle !== (task.demo_tasktitle ?? "")
+        || normalizedDescription !== (task.demo_taskdescription ?? "")
+        || status !== (task.demo_taskstatus ?? "")
+    );
 
-    const handleUpdateStatus = async (event: FormEvent<HTMLFormElement>) => {
+    const clearUpdateFeedback = () => {
+        setUpdateError(null);
+        setUpdateMessage(null);
+    };
+
+    const handleUpdateTask = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        if (status === "") {
-            setUpdateError("Select a task status.");
+        if (!normalizedTitle || status === "") {
+            setUpdateError("Enter a task title and select a task status.");
             setUpdateMessage(null);
             return;
         }
@@ -52,46 +65,80 @@ const TaskStatusEditor = ({ task, onUpdateStatus }: TaskStatusEditorProps) => {
             setUpdateError(null);
             setUpdateMessage(null);
 
-            const updatedTask = await onUpdateStatus(task.demo_teamtaskid, status);
+            const updatedTask = await onUpdateTask(task.demo_teamtaskid, {
+                demo_tasktitle: normalizedTitle,
+                demo_taskdescription: normalizedDescription,
+                demo_taskstatus: status,
+            });
+            const savedTitle = updatedTask.demo_tasktitle ?? normalizedTitle;
+            const savedDescription = updatedTask.demo_taskdescription ?? normalizedDescription;
             const savedStatus = updatedTask.demo_taskstatus ?? status;
 
+            setTitle(savedTitle);
+            setDescription(savedDescription);
             setStatus(savedStatus);
-            setUpdateMessage(
-                `Task ${updatedTask.demo_taskid} updated to ${formatChoice(savedStatus, Demo_teamtasksdemo_taskstatus)}.`,
-            );
+            setUpdateMessage(`Task ${updatedTask.demo_taskid} updated.`);
         } catch {
-            setUpdateError("Unable to update the task status in Dataverse. Please try again.");
+            setUpdateError("Unable to update the task in Dataverse. Please try again.");
         } finally {
             setUpdating(false);
         }
     };
 
     return (
-        <section className="task-status-editor" aria-labelledby="task-status-editor-title">
-            <h3 id="task-status-editor-title">
-                Update {task.demo_taskid} status
+        <section className="task-editor" aria-labelledby="task-editor-title">
+            <h3 id="task-editor-title">
+                Edit {task.demo_taskid}
             </h3>
-            <form aria-busy={updating} onSubmit={handleUpdateStatus}>
-                <label htmlFor="selected-task-status">Task Status</label>
-                <select
-                    id="selected-task-status"
-                    value={status}
-                    disabled={updating}
-                    onChange={(event) => {
-                        setStatus(Number(event.target.value) as TaskStatus);
-                        setUpdateError(null);
-                        setUpdateMessage(null);
-                    }}
-                >
-                    <option value="" disabled>Task Status</option>
-                    {taskStatusOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
-                        </option>
-                    ))}
-                </select>
-                <button type="submit" className="btn-primary" disabled={updating || !statusChanged}>
-                    {updating ? "Saving..." : "Save Status"}
+            <form aria-busy={updating} onSubmit={handleUpdateTask}>
+                <label className="task-editor-field">
+                    <span>Task Title</span>
+                    <input
+                        name="selectedTaskTitle"
+                        required
+                        value={title}
+                        disabled={updating}
+                        onChange={(event) => {
+                            setTitle(event.target.value);
+                            clearUpdateFeedback();
+                        }}
+                    />
+                </label>
+                <label className="task-editor-field">
+                    <span>Task Description</span>
+                    <textarea
+                        name="selectedTaskDescription"
+                        rows={3}
+                        value={description}
+                        disabled={updating}
+                        onChange={(event) => {
+                            setDescription(event.target.value);
+                            clearUpdateFeedback();
+                        }}
+                    />
+                </label>
+                <label className="task-editor-field">
+                    <span>Task Status</span>
+                    <select
+                        name="selectedTaskStatus"
+                        required
+                        value={status}
+                        disabled={updating}
+                        onChange={(event) => {
+                            setStatus(Number(event.target.value) as TaskStatus);
+                            clearUpdateFeedback();
+                        }}
+                    >
+                        <option value="" disabled>Task Status</option>
+                        {taskStatusOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <button type="submit" className="btn-primary" disabled={updating || !taskChanged}>
+                    {updating ? "Saving..." : "Save Changes"}
                 </button>
             </form>
             {updateError ? (
@@ -113,7 +160,7 @@ export const TaskList = ({
     loading,
     onSelect,
     onCreateNew,
-    onUpdateStatus,
+    onUpdateTask,
 }: Demo_teamtasksListProps) => {
     const [taskTitle, setTaskTitle] = useState("");
     const [taskDescription, setTaskDescription] = useState("");
@@ -231,13 +278,13 @@ export const TaskList = ({
             </div>
 
             {!loading && selectedTask ? (
-                <TaskStatusEditor
+                <TaskEditor
                     key={selectedTask.demo_teamtaskid}
                     task={selectedTask}
-                    onUpdateStatus={onUpdateStatus}
+                    onUpdateTask={onUpdateTask}
                 />
             ) : !loading && tasks.length > 0 ? (
-                <p className="task-status-prompt">Select a task to update its status.</p>
+                <p className="task-editor-prompt">Select a task to edit it.</p>
             ) : null}
 
             {loading ? (
