@@ -84,4 +84,5 @@ The full task-edit payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-0
 - Delivered the task-status update slice through pull request #5.
 - Expanded the selected-task editor to update title, description, and status atomically while retaining required-field, unchanged-state, duplicate-submit, and feedback behavior.
 - Live-tested the full edit payload against temporary task `WM-0001005`, verified all three saved values, and deleted the record after validation.
+- Delivered the task-detail editing slice through pull request #6.
 - Recommended next action: add confirmed task deletion, then complete the authenticated Local Play button tests and user-visible load error/timeout handling.
