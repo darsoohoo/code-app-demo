@@ -9,6 +9,7 @@ Code App Demo is a Power Apps code app for team members to manage task records s
 - React 19 and TypeScript, built with Vite.
 - Fluent UI provides the application theme and UI components.
 - Power Apps configuration is stored in `power.config.json`.
+- SharePoint ALM configuration is defined in `power-platform/alm` and validated by `scripts/Test-CodeAppDemoAlm.ps1`.
 - Generated Dataverse and SharePoint models and services live under `src/generated`.
 - `useTasks` owns typed task CRUD operations and local task state; `TaskList` and `TaskCard` render the results.
 - `useLatestAnnouncement` owns the SharePoint announcement query; `AnnouncementBanner` renders its loading, error, empty, and success states.
@@ -29,7 +30,9 @@ Code App Demo is a Power Apps code app for team members to manage task records s
 - New records send only writable task columns. Dataverse supplies system-managed columns and the configured Task ID value.
 - Selecting a task reveals a centered editor for its title, description, and generated Dataverse Choice status. Save remains disabled until a value changes, title and status are required, duplicate updates are blocked while the request is active, and successful updates synchronize both the sorted list and selected record.
 - The selected-task editor includes an inline two-step delete confirmation. Confirmed deletes disable repeat actions, remove the record from local state, clear selection, and leave an accessible success message; failures preserve the task and display an actionable error.
-- The SharePoint `Announcements` list at the CodeAppDemo site is configured as the generated `announcements` data source. Its generated model exposes `Title`, `Body`, `Status`, `PublishDate`, `ExpirationDate`, `Priority`, and connector metadata; its generated service exposes typed CRUD methods.
+- The SharePoint `Announcements` list is configured as the generated `announcements` data source through solution connection reference `demo_CodeAppDemoSharePoint`. Linked Data source environment variables `demo_CodeAppDemo_Site` and `demo_CodeAppDemo_Announcements` supply the site and list per environment; the list variable is a child of the site variable.
+- Development site/list values are environment current values rather than solution defaults. `power.config.json` contains generator fallbacks plus runtime `datasetOverride`, `tableNameOverride`, and `xrmConnectionReferenceLogicalName` metadata.
+- Deployment-setting files under `power-platform/alm` document the development binding and provide a placeholder-only target template. `docs/alm.md` is the deployment and regeneration runbook.
 - A centered announcement banner queries SharePoint server-side for `Status eq 'Published'`, orders by `PublishDate desc`, and requests one record. It displays the announcement title, plain-text body, publish date, and optional priority with explicit loading, empty, error, and retry states.
 
 ## Validation
@@ -40,6 +43,8 @@ Run from the repository root:
 npm.cmd run lint
 npm.cmd run build
 npm.cmd run dev -- --host localhost --port 3000
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CodeAppDemoAlm.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-CodeAppDemoAlm.ps1 -Live
 ```
 
 Lint and production build passed on 2026-08-05. An authenticated Power Apps Local Play check confirmed that the app loads one `demo_teamtasks` record from Dataverse.
@@ -56,6 +61,8 @@ The SharePoint connection was discovered and generated against site `https://spd
 
 The latest-announcement slice passed lint and production build on 2026-08-05. Authenticated Power Apps Local Play loaded the live SharePoint and Dataverse connections and displayed `Sample Launch checklist reminder` as the latest Published announcement; browser inspection confirmed the banner and task workspace are centered and accessible.
 
+The portable SharePoint ALM slice passed static and live validation on 2026-08-05. The published app metadata contains both environment-variable overrides and Dataverse dependencies on both definitions; the bound SharePoint connection reports `Connected`. A managed `CodeAppDemo` export produced deployment settings with blank values for both variables and the connection reference, confirming that development current values are not packaged as target defaults. The final rendered-frame recheck was blocked because an unrelated Edge extension panel had browser automation locked; the prior authenticated announcement UI proof remains the latest rendered acceptance result.
+
 ## Blockers and next steps
 
 - Dataverse calls require the authenticated Power Apps Local Play URL printed by Vite; direct localhost rendering does not provide the Power Apps data bridge.
@@ -69,6 +76,7 @@ The latest-announcement slice passed lint and production build on 2026-08-05. Au
 - Power Platform CLI authenticated to the configured environment.
 - Access to the Dataverse `demo_teamtasks` table.
 - A connected SharePoint Online connector with access to the CodeAppDemo site and Announcements list.
+- Target environments require their own SharePoint connection, site URL, and Announcements list GUID; solution import settings bind them to the portable components.
 - Generated `.power` schemas must match `power.config.json`. Do not store credentials or tokens in the repository.
 
 ## Session log
@@ -103,4 +111,12 @@ The latest-announcement slice passed lint and production build on 2026-08-05. Au
 - Added a centered latest-announcement banner backed by a server-side Published-status filter and descending Publish-date query, with accessible loading, empty, error/retry, and success states.
 - Verified the feature in authenticated Power Apps Local Play against the live SharePoint list; it selected `Sample Launch checklist reminder` and retained the centered responsive task layout.
 - Delivered the latest Published announcement slice through pull request #9.
+- Created solution-owned SharePoint connection reference `demo_CodeAppDemoSharePoint` in SPDEV-Dev2 and bound it to the existing development SharePoint connection.
+- Created linked Data source environment variables `demo_CodeAppDemo_Site` and `demo_CodeAppDemo_Announcements` in the `CodeAppDemo` solution, with development current values and no solution defaults.
+- Regenerated the `announcements` app data source with environment-variable overrides while preserving its generated service contract.
+- Added ALM deployment settings, a target template, static/live validation, and a deployment runbook.
+- Published the regenerated app into the `CodeAppDemo` solution, exported a managed solution, and verified generated deployment settings require target values for both variables and the connection reference.
+- Validation: static ALM passed; live SPDEV-Dev2 ALM passed; `npm.cmd run lint` passed; `npm.cmd run build` passed; the configured SharePoint connection reports `Connected`.
+- Rendered recheck boundary: the published Power Apps host loaded, but an unrelated open Edge extension panel blocked inspection of the inner app frame.
+- Delivered the portable SharePoint ALM slice through pull request #10.
 - Recommended next action: add Dataverse load error/retry handling, then define whether Publish and Expiration dates should control announcement visibility.
