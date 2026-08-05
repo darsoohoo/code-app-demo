@@ -24,7 +24,8 @@ Code App Demo is a Power Apps code app for team members to view and select task 
 - Tasks render as a responsive semantic list; each selectable row displays Task ID, Task Title, and the formatted Dataverse Choice status.
 - The app shell, task section heading, create controls, and task list share one centered responsive container; task rows stack and center on narrow screens.
 - The in-progress New Task controls include a Task Status dropdown populated from the generated Dataverse choice map, preserving the column's numeric values and display order.
-- The New Task button is present but its create workflow is not implemented.
+- The New Task controls are a controlled form wired to `createTask`; title and status are required, duplicate submissions are disabled, successful creates clear the form and update the local list, and failures preserve the entered values.
+- New records send only writable task columns. Dataverse supplies system-managed columns and the configured Task ID value.
 
 ## Validation
 
@@ -38,11 +39,14 @@ npm.cmd run dev -- --host localhost --port 3000
 
 Lint and production build passed on 2026-08-05. An authenticated Power Apps Local Play check confirmed that the app loads one `demo_teamtasks` record from Dataverse.
 
+The create payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Dataverse accepted title, description, and numeric status, generated Task ID `WM-0001002` from `WM-{SEQNUM:7}`, and the temporary record was deleted after verification. Local browser QA also confirmed required-field validation and duplicate-submit protection. The current Power Apps Local Play shell remained at `Fetching your app ...`, so the button-to-success-message path still needs a final authenticated UI check.
+
 ## Blockers and next steps
 
 - Dataverse calls require the authenticated Power Apps Local Play URL printed by Vite; direct localhost rendering does not provide the Power Apps data bridge.
+- The latest authenticated Local Play attempt remained at `Fetching your app ...`; retry the end-to-end UI create smoke test when that shell is responsive.
 - Verify selection styling and option-set status labels with additional representative records.
-- Implement the New Task form with `createTask`, then add edit and delete controls using the corresponding hook callbacks.
+- Add edit and delete controls using the corresponding hook callbacks.
 - Add user-visible error and retry states so a failed or stalled Dataverse request does not leave an indefinite spinner.
 
 ## Environment requirements
@@ -68,4 +72,6 @@ Lint and production build passed on 2026-08-05. An authenticated Power Apps Loca
 - Validation after the CRUD hook update: `npm.cmd run lint` passed; `npm.cmd run build` passed.
 - Centered the task workspace and added a narrow-screen layout for the create controls and task rows.
 - Added an accessible Task Status dropdown beside Task Description using the generated Dataverse options: Not Started, In Progress, In UAT, and Completed.
-- Recommended next action: add an error/timeout state and connect the task CRUD callbacks to accessible form and confirmation UI.
+- Wired the New Task form to Dataverse creation with controlled fields, validation, duplicate-submit protection, success/error feedback, and post-create local list updates.
+- Confirmed the Task ID column is an application-required autonumber (`WM-{SEQNUM:7}`), live-tested the create payload, and deleted the generated `WM-0001002` smoke-test record.
+- Recommended next action: complete the authenticated Local Play button test, then add edit/delete controls and user-visible load error/timeout handling.

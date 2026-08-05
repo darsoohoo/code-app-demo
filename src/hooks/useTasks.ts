@@ -8,7 +8,13 @@ import type { IOperationResult } from '@microsoft/power-apps/data';
 import { Demo_teamtasksService } from '../generated/services/Demo_teamtasksService';
 import type { Demo_teamtasks } from '../generated/models/Demo_teamtasksModel';
 
-export type CreateTaskInput = Parameters<typeof Demo_teamtasksService.create>[0];
+type DataverseCreateTaskInput = Parameters<typeof Demo_teamtasksService.create>[0];
+
+export type CreateTaskInput = {
+    demo_tasktitle: NonNullable<DataverseCreateTaskInput['demo_tasktitle']>;
+    demo_taskdescription?: DataverseCreateTaskInput['demo_taskdescription'];
+    demo_taskstatus: NonNullable<DataverseCreateTaskInput['demo_taskstatus']>;
+};
 export type UpdateTaskInput = Parameters<typeof Demo_teamtasksService.update>[1];
 
 // Constants for query limits
@@ -58,7 +64,9 @@ export function useTasks() {
 
     const createTask = useCallback(async (task: CreateTaskInput) => {
         try {
-            const result = await Demo_teamtasksService.create(task);
+            // The generated service type also includes columns supplied by
+            // Dataverse, such as owner/state and the configured Task ID value.
+            const result = await Demo_teamtasksService.create(task as DataverseCreateTaskInput);
             const createdTask = getSuccessfulData(result, "create");
 
             setTasks((currentTasks) => (

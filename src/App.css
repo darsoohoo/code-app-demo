@@ -37,12 +37,34 @@
   text-align: center;
 }
 
-.section-header input,
-.section-header select {
+.task-create-form {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.task-create-form input,
+.task-create-form select {
   min-width: 11rem;
   min-height: 1.75rem;
   box-sizing: border-box;
   font: inherit;
+}
+
+.form-feedback {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+}
+
+.form-error {
+  color: #a4262c;
+}
+
+.form-success {
+  color: #107c10;
 }
 
 .task-list {
@@ -114,9 +136,13 @@
     flex-basis: auto;
   }
 
-  .section-header input,
-  .section-header select,
-  .section-header .btn-primary {
+  .task-create-form {
+    flex-direction: column;
+  }
+
+  .task-create-form input,
+  .task-create-form select,
+  .task-create-form .btn-primary {
     width: min(100%, 20rem);
   }
 
