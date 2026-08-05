@@ -111,6 +111,33 @@
   justify-self: center;
 }
 
+.btn-danger {
+  color: #ffffff;
+  background: #a4262c;
+  border-color: #a4262c;
+}
+
+.task-editor > .btn-danger {
+  margin-top: 0.75rem;
+}
+
+.task-delete-confirmation {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #d1d1d1;
+}
+
+.task-delete-confirmation p {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.task-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
 .task-list {
   width: min(100%, 640px);
   margin: 1rem auto 0;
@@ -196,6 +223,16 @@
   }
 
   .task-editor .btn-primary {
+    width: min(100%, 20rem);
+  }
+
+  .task-delete-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .task-delete-actions button,
+  .task-editor > .btn-danger {
     width: min(100%, 20rem);
   }
 }

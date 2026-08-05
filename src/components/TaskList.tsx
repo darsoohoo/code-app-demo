@@ -15,6 +15,7 @@ interface Demo_teamtasksListProps {
     onSelect: (task: Demo_teamtasks) => void;
     onCreateNew: (task: CreateTaskInput) => Promise<Demo_teamtasks>;
     onUpdateTask: (taskId: string, changes: UpdateTaskInput) => Promise<Demo_teamtasks>;
+    onDeleteTask: (taskId: string) => Promise<void>;
 }
 
 const taskStatusOptions = Object.keys(Demo_teamtasksdemo_taskstatus).map((value) => {
@@ -29,15 +30,19 @@ const taskStatusOptions = Object.keys(Demo_teamtasksdemo_taskstatus).map((value)
 interface TaskEditorProps {
     task: Demo_teamtasks;
     onUpdateTask: Demo_teamtasksListProps["onUpdateTask"];
+    onDeleteTask: (task: Demo_teamtasks) => Promise<void>;
 }
 
-const TaskEditor = ({ task, onUpdateTask }: TaskEditorProps) => {
+const TaskEditor = ({ task, onUpdateTask, onDeleteTask }: TaskEditorProps) => {
     const [title, setTitle] = useState(task.demo_tasktitle ?? "");
     const [description, setDescription] = useState(task.demo_taskdescription ?? "");
     const [status, setStatus] = useState<TaskStatus | "">(task.demo_taskstatus ?? "");
     const [updating, setUpdating] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
     const [updateError, setUpdateError] = useState<string | null>(null);
     const [updateMessage, setUpdateMessage] = useState<string | null>(null);
+    const busy = updating || deleting;
     const normalizedTitle = title.trim();
     const normalizedDescription = description.trim();
     const taskChanged = (
@@ -85,6 +90,18 @@ const TaskEditor = ({ task, onUpdateTask }: TaskEditorProps) => {
         }
     };
 
+    const handleDeleteTask = async () => {
+        try {
+            setDeleting(true);
+            clearUpdateFeedback();
+            await onDeleteTask(task);
+        } catch {
+            setUpdateError("Unable to delete the task from Dataverse. Please try again.");
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     return (
         <section className="task-editor" aria-labelledby="task-editor-title">
             <h3 id="task-editor-title">
@@ -97,7 +114,7 @@ const TaskEditor = ({ task, onUpdateTask }: TaskEditorProps) => {
                         name="selectedTaskTitle"
                         required
                         value={title}
-                        disabled={updating}
+                        disabled={busy || confirmDelete}
                         onChange={(event) => {
                             setTitle(event.target.value);
                             clearUpdateFeedback();
@@ -110,7 +127,7 @@ const TaskEditor = ({ task, onUpdateTask }: TaskEditorProps) => {
                         name="selectedTaskDescription"
                         rows={3}
                         value={description}
-                        disabled={updating}
+                        disabled={busy || confirmDelete}
                         onChange={(event) => {
                             setDescription(event.target.value);
                             clearUpdateFeedback();
@@ -123,7 +140,7 @@ const TaskEditor = ({ task, onUpdateTask }: TaskEditorProps) => {
                         name="selectedTaskStatus"
                         required
                         value={status}
-                        disabled={updating}
+                        disabled={busy || confirmDelete}
                         onChange={(event) => {
                             setStatus(Number(event.target.value) as TaskStatus);
                             clearUpdateFeedback();
@@ -137,10 +154,47 @@ const TaskEditor = ({ task, onUpdateTask }: TaskEditorProps) => {
                         ))}
                     </select>
                 </label>
-                <button type="submit" className="btn-primary" disabled={updating || !taskChanged}>
+                <button type="submit" className="btn-primary" disabled={busy || confirmDelete || !taskChanged}>
                     {updating ? "Saving..." : "Save Changes"}
                 </button>
             </form>
+            {confirmDelete ? (
+                <div className="task-delete-confirmation" role="group" aria-label={`Confirm deletion of task ${task.demo_taskid}`}>
+                    <p>Delete task {task.demo_taskid}? This action cannot be undone.</p>
+                    <div className="task-delete-actions">
+                        <button
+                            type="button"
+                            className="btn-danger"
+                            disabled={busy}
+                            onClick={() => void handleDeleteTask()}
+                        >
+                            {deleting ? "Deleting..." : "Yes, Delete"}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                                setConfirmDelete(false);
+                                clearUpdateFeedback();
+                            }}
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <button
+                    type="button"
+                    className="btn-danger"
+                    disabled={busy}
+                    onClick={() => {
+                        setConfirmDelete(true);
+                        clearUpdateFeedback();
+                    }}
+                >
+                    Delete Task
+                </button>
+            )}
             {updateError ? (
                 <p className="form-feedback form-error" role="alert">
                     {updateError}
@@ -161,6 +215,7 @@ export const TaskList = ({
     onSelect,
     onCreateNew,
     onUpdateTask,
+    onDeleteTask,
 }: Demo_teamtasksListProps) => {
     const [taskTitle, setTaskTitle] = useState("");
     const [taskDescription, setTaskDescription] = useState("");
@@ -168,6 +223,7 @@ export const TaskList = ({
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitMessage, setSubmitMessage] = useState<string | null>(null);
+    const [taskActionMessage, setTaskActionMessage] = useState<string | null>(null);
 
     const clearSubmitFeedback = () => {
         setSubmitError(null);
@@ -205,6 +261,16 @@ export const TaskList = ({
         } finally {
             setSubmitting(false);
         }
+    };
+
+    const handleDeleteTask = async (task: Demo_teamtasks) => {
+        await onDeleteTask(task.demo_teamtaskid);
+        setTaskActionMessage(`Task ${task.demo_taskid} deleted.`);
+    };
+
+    const handleSelectTask = (task: Demo_teamtasks) => {
+        setTaskActionMessage(null);
+        onSelect(task);
     };
 
     // const refMap = React.useRef<Record<string, HTMLElement | null>>({});
@@ -277,11 +343,18 @@ export const TaskList = ({
                 </form>
             </div>
 
+            {taskActionMessage ? (
+                <p className="form-feedback form-success" role="status">
+                    {taskActionMessage}
+                </p>
+            ) : null}
+
             {!loading && selectedTask ? (
                 <TaskEditor
                     key={selectedTask.demo_teamtaskid}
                     task={selectedTask}
                     onUpdateTask={onUpdateTask}
+                    onDeleteTask={handleDeleteTask}
                 />
             ) : !loading && tasks.length > 0 ? (
                 <p className="task-editor-prompt">Select a task to edit it.</p>
@@ -298,7 +371,7 @@ export const TaskList = ({
                             key={task.demo_teamtaskid}
                             task={task}
                             isSelected={selectedTask?.demo_teamtaskid === task.demo_teamtaskid}
-                            onSelect={onSelect}
+                            onSelect={handleSelectTask}
                         />
                     ))}
                 </ul>

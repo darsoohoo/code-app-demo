@@ -27,6 +27,7 @@ Code App Demo is a Power Apps code app for team members to view and select task 
 - The New Task controls are a controlled form wired to `createTask`; title and status are required, duplicate submissions are disabled, successful creates clear the form and update the local list, and failures preserve the entered values.
 - New records send only writable task columns. Dataverse supplies system-managed columns and the configured Task ID value.
 - Selecting a task reveals a centered editor for its title, description, and generated Dataverse Choice status. Save remains disabled until a value changes, title and status are required, duplicate updates are blocked while the request is active, and successful updates synchronize both the sorted list and selected record.
+- The selected-task editor includes an inline two-step delete confirmation. Confirmed deletes disable repeat actions, remove the record from local state, clear selection, and leave an accessible success message; failures preserve the task and display an actionable error.
 
 ## Validation
 
@@ -46,12 +47,13 @@ The status-update payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-05
 
 The full task-edit payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Temporary task `WM-0001005` saved a new title, description, and In UAT status (`123450002`) in one request, was read back successfully, and was deleted after verification.
 
+The delete path was live-smoke-tested against SPDEV-Dev2 on 2026-08-05. Temporary task `WM-0001006` was deleted and a follow-up read returned HTTP 404, confirming that the record no longer existed. Lint and production build passed. The authenticated Local Play shell remained at `Fetching your app ...`, so the exact visible confirmation-to-success flow could not be observed.
+
 ## Blockers and next steps
 
 - Dataverse calls require the authenticated Power Apps Local Play URL printed by Vite; direct localhost rendering does not provide the Power Apps data bridge.
-- The latest authenticated Local Play attempt returned `We could not retrieve your app`; retry the end-to-end create and edit UI smoke tests when that shell is responsive.
+- The latest authenticated Local Play attempt remained at `Fetching your app ...`; retry the end-to-end create, edit, and delete UI smoke tests when that shell is responsive.
 - Verify selection styling and option-set status labels with additional representative records.
-- Add a confirmed delete control using the corresponding hook callback.
 - Add user-visible error and retry states so a failed or stalled Dataverse request does not leave an indefinite spinner.
 
 ## Environment requirements
@@ -85,4 +87,7 @@ The full task-edit payload was live-smoke-tested against SPDEV-Dev2 on 2026-08-0
 - Expanded the selected-task editor to update title, description, and status atomically while retaining required-field, unchanged-state, duplicate-submit, and feedback behavior.
 - Live-tested the full edit payload against temporary task `WM-0001005`, verified all three saved values, and deleted the record after validation.
 - Delivered the task-detail editing slice through pull request #6.
-- Recommended next action: add confirmed task deletion, then complete the authenticated Local Play button tests and user-visible load error/timeout handling.
+- Added inline confirmed task deletion with double-submit protection, selection cleanup, persistent success feedback, and recoverable failure behavior.
+- Live-tested deletion against temporary task `WM-0001006` and verified the record returned HTTP 404 afterward.
+- Delivered the confirmed task-deletion slice through pull request #7.
+- Recommended next action: add user-visible load error/retry handling, then complete authenticated Local Play browser testing when the host shell is responsive.
