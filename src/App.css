@@ -37,9 +37,12 @@
   text-align: center;
 }
 
-.section-header input {
+.section-header input,
+.section-header select {
   min-width: 11rem;
+  min-height: 1.75rem;
   box-sizing: border-box;
+  font: inherit;
 }
 
 .task-list {
@@ -112,6 +115,7 @@
   }
 
   .section-header input,
+  .section-header select,
   .section-header .btn-primary {
     width: min(100%, 20rem);
   }
