@@ -96,4 +96,5 @@ The SharePoint connection was discovered and generated against site `https://spd
 - Live-tested deletion against temporary task `WM-0001006` and verified the record returned HTTP 404 afterward.
 - Delivered the confirmed task-deletion slice through pull request #7.
 - Added the CodeAppDemo SharePoint Announcements list as a generated Power Apps data source using the existing SPDEV-Dev2 SharePoint connection.
+- Delivered the SharePoint Announcements connection through pull request #8.
 - Recommended next action: display the most recent Published announcement, then add user-visible load error/retry handling and complete authenticated Local Play browser testing when the host shell is responsive.
